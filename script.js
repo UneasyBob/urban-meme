@@ -4,11 +4,14 @@
   const ctx = canvas.getContext('2d', { alpha: true });
   const intro = document.querySelector('.intro');
   const launchButton = document.querySelector('.launch-button');
+  const launchRocket = document.querySelector('.launch-rocket');
   const titleLetters = document.querySelector('.title-letters');
   const yearLetters = document.querySelector('.year-letters');
   const firstMessage = document.querySelector('.first-message');
   const secondMessage = document.querySelector('.second-message');
   const replayButton = document.querySelector('.replay-button');
+  const controlDock = document.querySelector('.control-dock');
+  const controlsToggle = document.querySelector('.controls-toggle');
   const soundButton = document.querySelector('.sound-button');
   const soundLabel = document.querySelector('.sound-label');
   const fireworksButton = document.querySelector('.fireworks-button');
@@ -17,28 +20,22 @@
   const intensityValue = document.querySelector('.intensity-value');
   const fullscreenButton = document.querySelector('.fullscreen-button');
   const fullscreenLabel = document.querySelector('.fullscreen-label');
-  const skipToCelebrationButton = document.querySelector('.skip-to-celebration');
+  const openingActions = document.querySelector('.opening-actions');
   const skipAnimationButton = document.querySelector('.skip-animation-button');
-  const countdownNumbers = [...document.querySelectorAll('.count-number')];
   const quoteText = document.querySelector('.quote-text');
-  const manualCountNumber = document.querySelector('.manual-count-number');
   const shockwave = document.querySelector('.shockwave');
   const status = document.querySelector('.celebration-status');
 
   const colors = ['#ffd66e', '#fff2c1', '#ff86b3', '#aa8aff', '#69d7ff', '#ffffff', '#ff9b63'];
   const rainbow = ['#ff6584', '#ffa94d', '#ffe16b', '#71efa7', '#67d8ff', '#9e92ff', '#ed83eb'];
   const quotes = [
-    'New year, new beginnings.',
-    'Believe in yourself and keep moving forward.',
-    'Every day is a new opportunity.',
-    'Dream big. Start small. Keep going.',
-    'Make every moment count.',
-    'A fresh start brings new possibilities.',
-    'Leave the past behind and welcome new opportunities.'
+    'New year, new hopes, new beginnings.',
+    'May your dreams turn into reality.',
+    'Keep smiling, keep believing, and keep moving forward.',
+    'Every new beginning brings new possibilities.'
   ];
-  const firstMessageCopy = 'Another year, another opportunity to dream bigger, achieve more, and create unforgettable memories.';
-  const secondMessageCopy = 'Wishing You Happiness, Success, Love, and Endless Opportunities in 2027!';
-  const newYearTarget = Date.UTC(2026, 11, 31, 16, 0, 0);
+  const firstMessageCopy = 'May this new year bring you endless happiness, success, good health, and wonderful memories.';
+  const secondMessageCopy = 'May every day give you a new reason to smile, a new dream to chase, and a new opportunity to shine.';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const timers = new Set();
   const particles = [];
@@ -49,21 +46,20 @@
   let height = 0;
   let dpr = 1;
   let phase = 'idle';
-  let manualCountdown = 10;
-  let countdownInterval = null;
   let quoteInterval = null;
   let quoteIndex = 0;
-  let countdownDidAutoStart = false;
   let fireworksEnabled = true;
   let intensity = Number(intensitySlider.value);
   let lastFrame = 0;
   let lastConfetti = 0;
   let lastPointerSparkle = 0;
+  let lastRocketTrail = 0;
   let parallaxX = 0;
   let parallaxY = 0;
   let audioContext = null;
   let noiseBuffer = null;
   let soundEnabled = false;
+  let rocketExploded = false;
 
   function resize() {
     width = window.innerWidth;
@@ -73,7 +69,7 @@
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const starCount = Math.min(2600, Math.max(1200, Math.round(width * height / 700)));
+    const starCount = Math.min(1700, Math.max(600, Math.round(width * height / 850)));
     stars = Array.from({ length: starCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -105,63 +101,20 @@
     timers.clear();
   }
 
-  function updateCountdownUnit(unit, nextValue) {
-    const element = countdownNumbers.find((number) => number.dataset.unit === unit);
-    if (!element || element.textContent === nextValue) return;
-    element.classList.remove('flip');
-    element.textContent = nextValue;
-    void element.offsetWidth;
-    element.classList.add('flip');
-  }
-
-  function updateCountdown() {
-    const remaining = Math.max(0, newYearTarget - Date.now());
-    const wholeSeconds = Math.floor(remaining / 1000);
-    const days = Math.floor(wholeSeconds / 86400);
-    const hours = Math.floor((wholeSeconds % 86400) / 3600);
-    const minutes = Math.floor((wholeSeconds % 3600) / 60);
-    const seconds = wholeSeconds % 60;
-    updateCountdownUnit('days', String(days).padStart(3, '0'));
-    updateCountdownUnit('hours', String(hours).padStart(2, '0'));
-    updateCountdownUnit('minutes', String(minutes).padStart(2, '0'));
-    updateCountdownUnit('seconds', String(seconds).padStart(2, '0'));
-    if (remaining === 0 && !countdownDidAutoStart) {
-      countdownDidAutoStart = true;
-      if (countdownInterval !== null) window.clearInterval(countdownInterval);
-      countdownInterval = null;
-      startCelebration('automatic');
-    }
-  }
-
-  function startCountdownClock() {
-    if (countdownDidAutoStart) return;
-    if (countdownInterval !== null) window.clearInterval(countdownInterval);
-    countdownInterval = window.setInterval(updateCountdown, 1000);
-    updateCountdown();
-  }
-
   function clearQuoteCycle() {
     if (quoteInterval !== null) window.clearInterval(quoteInterval);
     quoteInterval = null;
   }
 
   function rotateQuote() {
+    if (phase !== 'final') return;
     quoteIndex = (quoteIndex + 1) % quotes.length;
-    const nextQuote = quotes[quoteIndex];
     quoteText.classList.remove('is-entering');
     quoteText.classList.add('is-leaving');
     later(() => {
-      quoteText.textContent = '';
+      quoteText.textContent = quotes[quoteIndex];
       quoteText.classList.remove('is-leaving');
       quoteText.classList.add('is-entering');
-      let index = 0;
-      function typeQuote() {
-        if (phase !== 'idle') return;
-        quoteText.textContent += nextQuote[index];
-        index += 1;
-        if (index < nextQuote.length) later(typeQuote, 22);
-      }
-      typeQuote();
     }, 330);
   }
 
@@ -170,46 +123,24 @@
     quoteIndex = 0;
     quoteText.textContent = quotes[0];
     quoteText.classList.remove('is-entering', 'is-leaving');
-    quoteInterval = window.setInterval(rotateQuote, 6500);
-  }
-
-  function updateManualCounter(value) {
-    manualCountNumber.classList.remove('tick');
-    manualCountNumber.textContent = String(value);
-    void manualCountNumber.offsetWidth;
-    manualCountNumber.classList.add('tick');
-  }
-
-  function tickManualCountdown() {
-    if (phase !== 'manual-countdown') return;
-    manualCountdown -= 1;
-    updateManualCounter(Math.max(0, manualCountdown));
-    if (manualCountdown <= 0) {
-      later(() => startCelebration('manual'), 550);
-      return;
-    }
-    later(tickManualCountdown, 1000);
-  }
-
-  function startManualCountdown() {
-    if (phase !== 'idle') return;
-    phase = 'manual-countdown';
-    manualCountdown = 10;
-    stage.classList.add('is-manual-counting');
-    updateManualCounter(manualCountdown);
-    status.textContent = 'Ten-second celebration countdown started.';
-    clearQuoteCycle();
-    later(tickManualCountdown, 1000);
+    quoteInterval = window.setInterval(rotateQuote, 5000);
   }
 
   function makeLetters(container, text, delayStart = 0, delayStep = 78) {
     container.replaceChildren();
-    [...text].forEach((character, index) => {
-      const letter = document.createElement('span');
-      letter.className = character === ' ' ? 'char space' : 'char';
-      letter.textContent = character === ' ' ? '\u00a0' : character;
-      letter.style.setProperty('--delay', `${delayStart + index * delayStep}ms`);
-      container.append(letter);
+    let letterIndex = 0;
+    text.split(' ').forEach((word) => {
+      const wordGroup = document.createElement('span');
+      wordGroup.className = 'letter-word';
+      [...word].forEach((character) => {
+        const letter = document.createElement('span');
+        letter.className = 'char';
+        letter.textContent = character;
+        letter.style.setProperty('--delay', `${delayStart + letterIndex * delayStep}ms`);
+        wordGroup.append(letter);
+        letterIndex += 1;
+      });
+      container.append(wordGroup);
     });
   }
 
@@ -344,7 +275,7 @@
   }
 
   function launchFirework(targetX, targetY, options = {}) {
-    if (!fireworksEnabled) return;
+    if (!fireworksEnabled || rockets.length >= 18) return;
     const mini = Boolean(options.mini);
     const x = targetX ?? Math.random() * width;
     const y = targetY ?? height * (.18 + Math.random() * .43);
@@ -459,7 +390,17 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = particle.color;
       ctx.strokeStyle = particle.color;
-      if (particle.kind === 'confetti') {
+      if (particle.kind === 'smoke') {
+        const swell = 1 + (1 - particle.life / particle.maxLife) * 1.4;
+        ctx.globalAlpha = alpha * .3;
+        ctx.fillStyle = particle.color;
+        ctx.shadowColor = particle.color;
+        ctx.shadowBlur = particle.size * 1.5;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.size * swell, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (particle.kind === 'confetti') {
         ctx.save();
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.rotation);
@@ -477,6 +418,34 @@
       }
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawRocketTrail(now) {
+    if (now - lastRocketTrail < 32) return;
+    lastRocketTrail = now;
+    const bounds = launchRocket.getBoundingClientRect();
+    const x = bounds.left + bounds.width * .5;
+    const y = bounds.top + bounds.height * .78;
+    for (let index = 0; index < 2; index += 1) {
+      addParticle(x + (Math.random() - .5) * 15, y + Math.random() * 8, {
+        angle: Math.PI / 2 + (Math.random() - .5) * .9,
+        speed: Math.random() * .7 + .35,
+        life: Math.random() * 25 + 28,
+        size: Math.random() * 5 + 4,
+        color: Math.random() > .5 ? 'rgba(211, 214, 231, .7)' : 'rgba(255, 219, 169, .65)',
+        kind: 'smoke', gravity: -.012, drag: .985
+      });
+    }
+    for (let index = 0; index < 3; index += 1) {
+      addParticle(x + (Math.random() - .5) * 10, y, {
+        angle: Math.PI / 2 + (Math.random() - .5) * .62,
+        speed: Math.random() * 2.4 + 1,
+        life: Math.random() * 20 + 19,
+        size: Math.random() * 2.5 + 1.2,
+        color: Math.random() > .45 ? '#ffd474' : '#ff8c72',
+        gravity: .025, drag: .97
+      });
+    }
   }
 
   function confettiBurst() {
@@ -500,6 +469,7 @@
     ctx.clearRect(0, 0, width, height);
     drawBackground(now);
     drawRockets(step);
+    if (phase === 'rocket-flight') drawRocketTrail(now);
     drawParticles(step);
 
     if (fireworksEnabled && (phase === 'celebrating' || phase === 'final') && !reducedMotion.matches) {
@@ -534,17 +504,18 @@
     step();
   }
 
-  function showFinal() {
+  function finishGreeting() {
     phase = 'final';
-    stage.classList.add('show-final');
-    status.textContent = 'Hello, 2027! New year. New dreams. New possibilities.';
+    stage.classList.add('greeting-live');
+    status.textContent = 'Happy New Year 2027! Your greeting is ready.';
     confettiBurst();
     lastConfetti = performance.now();
+    startQuoteCycle();
   }
 
   function beginMessages() {
-    typeText(firstMessage, firstMessageCopy, 25, () => {
-      typeText(secondMessage, secondMessageCopy, 24, () => later(showFinal, 950));
+    typeText(firstMessage, firstMessageCopy, 18, () => {
+      typeText(secondMessage, secondMessageCopy, 18, finishGreeting);
     });
   }
 
@@ -558,30 +529,47 @@
   }
 
   function startCelebration() {
-    if (phase !== 'idle' && phase !== 'manual-countdown') return;
+    if (phase !== 'idle') return;
     cancelTimers();
     clearQuoteCycle();
-    if (countdownInterval !== null) window.clearInterval(countdownInterval);
-    countdownInterval = null;
-    phase = 'sequence';
-    const bounds = launchButton.getBoundingClientRect();
-    const originX = bounds.left + bounds.width / 2;
-    const originY = bounds.top + bounds.height / 2;
+    const explosionX = width * .56;
+    const explosionY = height * .14;
+    const rocketBounds = launchRocket.getBoundingClientRect();
+    const flightX = explosionX - (rocketBounds.left + rocketBounds.width / 2);
+    const flightY = explosionY - (rocketBounds.top + rocketBounds.height / 2);
+    launchRocket.style.setProperty('--rocket-flight-x', `${flightX}px`);
+    launchRocket.style.setProperty('--rocket-flight-y', `${flightY}px`);
+    launchRocket.style.setProperty('--rocket-mid-x', `${flightX * .68}px`);
+    launchRocket.style.setProperty('--rocket-mid-y', `${flightY * .68}px`);
+    phase = 'rocket-flight';
+    rocketExploded = false;
     launchButton.disabled = true;
-    stage.classList.remove('is-manual-counting');
-    status.textContent = 'The button bursts into light. Fireworks are beginning.';
-    triggerShockwave(originX, originY);
-    launchExplosion(originX, originY);
-    playNoise(.14, .75, true);
-    stage.classList.add('is-celebrating', 'has-launched');
+    stage.classList.add('has-launched', 'rocket-flight');
+    launchRocket.classList.remove('is-flying', 'has-flown');
+    void launchRocket.offsetWidth;
+    launchRocket.classList.add('is-flying');
     intro.classList.add('is-launching');
-    later(openingVolley, 480);
+    status.textContent = 'Your rocket is carrying a New Year wish into the sky.';
+    playNoise(.035, .62, false);
     later(() => {
+      rocketExploded = true;
+      stage.classList.remove('rocket-flight');
+      launchRocket.classList.remove('is-flying');
+      launchRocket.classList.add('has-flown');
+      triggerShockwave(explosionX, explosionY);
+      launchExplosion(explosionX, explosionY);
+      openingVolley();
+      confettiBurst();
+      playNoise(.14, .75, true);
+      stage.classList.add('is-celebrating');
       phase = 'celebrating';
-      stage.classList.add('show-reveal');
-      status.textContent = 'Happy New Year 2027.';
-      later(beginMessages, 3200);
-    }, 3100);
+      status.textContent = 'The rocket burst into a sky full of color.';
+      later(() => {
+        stage.classList.add('show-reveal');
+        status.textContent = 'Your Happy New Year greeting is opening.';
+        later(beginMessages, 950);
+      }, 750);
+    }, reducedMotion.matches ? 100 : 2300);
   }
 
   function resetCelebration() {
@@ -590,37 +578,50 @@
     particles.length = 0;
     rockets.length = 0;
     phase = 'idle';
-    stage.classList.remove('is-celebrating', 'show-reveal', 'show-final', 'has-launched', 'is-manual-counting');
+    rocketExploded = false;
+    stage.classList.remove('is-celebrating', 'show-reveal', 'greeting-live', 'has-launched', 'rocket-flight');
     intro.classList.remove('is-launching');
+    launchRocket.classList.remove('is-flying', 'has-flown');
     shockwave.classList.remove('is-active');
     launchButton.disabled = false;
     firstMessage.textContent = '';
     secondMessage.textContent = '';
     firstMessage.classList.remove('is-typing');
     secondMessage.classList.remove('is-typing');
+    quoteText.textContent = quotes[0];
+    quoteText.classList.remove('is-entering', 'is-leaving');
     lastConfetti = 0;
-    status.textContent = 'A new beginning is coming.';
-    startQuoteCycle();
-    startCountdownClock();
+    status.textContent = 'A special New Year greeting is waiting for you.';
   }
 
   function skipToFinale() {
     if (phase === 'final') return;
+    if (phase === 'idle') startCelebration();
     cancelTimers();
     clearQuoteCycle();
-    if (countdownInterval !== null) window.clearInterval(countdownInterval);
-    countdownInterval = null;
+    if (!rocketExploded) {
+      const explosionX = width * .56;
+      const explosionY = height * .14;
+      rocketExploded = true;
+      triggerShockwave(explosionX, explosionY);
+      launchExplosion(explosionX, explosionY);
+      openingVolley();
+      confettiBurst();
+      playNoise(.14, .75, true);
+    }
     phase = 'final';
+    stage.classList.remove('rocket-flight');
+    stage.classList.add('is-celebrating', 'has-launched', 'show-reveal', 'greeting-live');
+    intro.classList.add('is-launching');
+    launchRocket.classList.remove('is-flying');
+    launchRocket.classList.add('has-flown');
     launchButton.disabled = true;
     firstMessage.classList.remove('is-typing');
     secondMessage.classList.remove('is-typing');
     firstMessage.textContent = firstMessageCopy;
     secondMessage.textContent = secondMessageCopy;
-    stage.classList.remove('is-manual-counting');
-    stage.classList.add('is-celebrating', 'has-launched', 'show-reveal', 'show-final');
-    intro.classList.add('is-launching');
-    status.textContent = 'Hello, 2027! New year. New dreams. New possibilities.';
-    confettiBurst();
+    status.textContent = 'Your Happy New Year greeting is ready.';
+    startQuoteCycle();
     lastConfetti = performance.now();
   }
 
@@ -651,9 +652,22 @@
     fireworksButton.classList.toggle('is-on', fireworksEnabled);
     fireworksButton.setAttribute('aria-pressed', String(fireworksEnabled));
     fireworksButton.setAttribute('aria-label', fireworksEnabled ? 'Turn fireworks off' : 'Turn fireworks on');
+    fireworksButton.title = fireworksEnabled ? 'Turn fireworks off' : 'Turn fireworks on';
     fireworksLabel.textContent = fireworksEnabled ? 'FIREWORKS ON' : 'FIREWORKS OFF';
     if (!fireworksEnabled) rockets.length = 0;
     status.textContent = fireworksEnabled ? 'Fireworks are on.' : 'Fireworks are off.';
+  }
+
+  function toggleControls() {
+    const showButtons = stage.classList.contains('buttons-hidden');
+    stage.classList.toggle('buttons-hidden', !showButtons);
+    [controlDock, openingActions, replayButton].forEach((element) => {
+      element.inert = !showButtons;
+      element.setAttribute('aria-hidden', String(!showButtons));
+    });
+    controlsToggle.setAttribute('aria-expanded', String(showButtons));
+    controlsToggle.setAttribute('aria-label', showButtons ? 'Hide Buttons' : 'Show Buttons');
+    controlsToggle.title = showButtons ? 'Hide Buttons' : 'Show Buttons';
   }
 
   async function toggleFullscreen() {
@@ -698,12 +712,12 @@
     intensityValue.textContent = `${intensity}×`;
     status.textContent = `Fireworks intensity ${intensity} of 3.`;
   });
-  launchButton.addEventListener('click', startManualCountdown);
-  skipToCelebrationButton.addEventListener('click', () => startCelebration('skip'));
+  launchButton.addEventListener('click', startCelebration);
   skipAnimationButton.addEventListener('click', skipToFinale);
   replayButton.addEventListener('click', resetCelebration);
   soundButton.addEventListener('click', toggleSound);
   fireworksButton.addEventListener('click', toggleFireworks);
+  controlsToggle.addEventListener('click', toggleControls);
   fullscreenButton.addEventListener('click', toggleFullscreen);
   document.addEventListener('fullscreenchange', updateFullscreenControl);
   stage.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -711,9 +725,7 @@
   window.addEventListener('resize', resize, { passive: true });
 
   makeLetters(titleLetters, 'HAPPY NEW YEAR', 0, 78);
-  makeLetters(yearLetters, '2027', 1240, 175);
+  makeLetters(yearLetters, '2027!', 1240, 175);
   resize();
-  startQuoteCycle();
-  startCountdownClock();
   window.requestAnimationFrame(animate);
 })();

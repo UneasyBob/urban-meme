@@ -1,1 +1,112 @@
-askdjf
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050817" />
+    <meta name="description" content="Count down to 2027, then celebrate with a cinematic New Year fireworks show." />
+    <title>Hello, 2027! — A New Year Celebration</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="stage" aria-label="New Year 2027 celebration">
+      <div class="galaxy" aria-hidden="true"></div>
+      <div class="rays" aria-hidden="true"></div>
+      <div class="horizon" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"><span></span></div>
+      <div class="cloud cloud-one" aria-hidden="true"></div>
+      <div class="cloud cloud-two" aria-hidden="true"></div>
+      <div class="shooting-stars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="celebration-decor" aria-hidden="true">
+        <i class="balloon balloon-a"></i><i class="balloon balloon-b"></i><i class="balloon balloon-c"></i>
+        <i class="float-heart heart-a">♥</i><i class="float-heart heart-b">♥</i><i class="float-heart heart-c">♥</i>
+        <i class="glow-orb orb-a"></i><i class="glow-orb orb-b"></i><i class="glow-orb orb-c"></i>
+      </div>
+      <div class="shockwave" aria-hidden="true"></div>
+
+      <header class="control-dock" aria-label="Celebration controls">
+        <button class="control-button sound-button" type="button" aria-pressed="false" aria-label="Turn sound on">
+          <span class="sound-icon" aria-hidden="true">♫</span><span class="sound-label">SOUND OFF</span>
+        </button>
+        <button class="control-button fireworks-button is-on" type="button" aria-pressed="true" aria-label="Turn fireworks off" title="Turn fireworks off">
+          <span class="fireworks-icon" aria-hidden="true">✧</span><span class="fireworks-label">FIREWORKS ON</span>
+        </button>
+        <label class="intensity-control">
+          <span class="control-caption">FIREWORKS</span>
+          <input class="intensity-slider" type="range" min="1" max="3" step="1" value="2" aria-label="Fireworks intensity" />
+          <span class="intensity-value" aria-hidden="true">2×</span>
+        </label>
+        <button class="control-button skip-animation-button" type="button" aria-label="Skip the celebration animation" title="Skip the celebration animation">
+          <span aria-hidden="true">»</span><span class="skip-animation-label">SKIP ANIMATION</span>
+        </button>
+        <button class="control-button fullscreen-button" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <span aria-hidden="true">⛶</span><span class="fullscreen-label">FULLSCREEN</span>
+        </button>
+      </header>
+
+      <section class="intro scene" aria-label="Opening scene">
+        <div class="intro-content">
+          <p class="eyebrow"><span class="eyebrow-line"></span>THE MIDNIGHT COUNTDOWN<span class="eyebrow-line"></span></p>
+          <h1 class="opening-title">SOMETHING MAGICAL<br /><span>IS COMING...</span></h1>
+          <p class="opening-subtitle">A night of wonder. A world of possibility.</p>
+          <div class="countdown" aria-label="Countdown to New Year 2027 in Philippine time">
+            <div class="countdown-card"><span class="count-number" data-unit="days">000</span><span class="count-label">DAYS</span></div>
+            <span class="count-separator" aria-hidden="true">:</span>
+            <div class="countdown-card"><span class="count-number" data-unit="hours">00</span><span class="count-label">HOURS</span></div>
+            <span class="count-separator" aria-hidden="true">:</span>
+            <div class="countdown-card"><span class="count-number" data-unit="minutes">00</span><span class="count-label">MINUTES</span></div>
+            <span class="count-separator" aria-hidden="true">:</span>
+            <div class="countdown-card"><span class="count-number" data-unit="seconds">00</span><span class="count-label">SECONDS</span></div>
+          </div>
+          <div class="quote-wrap" aria-live="off"><span class="quote-glyph" aria-hidden="true">“</span><p class="quote-text">New year, new beginnings.</p></div>
+          <div class="opening-actions">
+            <button class="launch-button" type="button" aria-label="Start a ten-second countdown to the celebration">
+              <span class="launch-inner"><span class="button-star" aria-hidden="true">✦</span> START COUNTDOWN <span class="button-firework" aria-hidden="true">🎆</span></span>
+            </button>
+            <button class="skip-to-celebration" type="button"><span aria-hidden="true">✧</span> SKIP TO CELEBRATION</button>
+          </div>
+          <p class="opening-footnote"><span class="tiny-star" aria-hidden="true">✦</span> PHILIPPINE TIME · UTC+8 <span class="tiny-star" aria-hidden="true">✦</span></p>
+        </div>
+      </section>
+
+      <section class="manual-countdown" aria-live="assertive" aria-label="Celebration countdown">
+        <p class="manual-count-label">THE MOMENT IS ALMOST HERE</p>
+        <p class="manual-count-number">10</p>
+        <p class="manual-count-caption">GET READY TO SHINE</p>
+      </section>
+
+      <section class="reveal scene" aria-label="Happy New Year 2027">
+        <div class="reveal-content">
+          <p class="reveal-kicker">A BRAND NEW CHAPTER</p>
+          <h2 class="title-line" aria-label="Happy New Year"><span class="title-letters" aria-hidden="true"></span></h2>
+          <p class="year" aria-label="2027"><span class="year-letters" aria-hidden="true"></span></p>
+          <div class="message-stack">
+            <p class="type-line first-message" aria-live="off"></p>
+            <p class="type-line second-message" aria-live="off"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final-screen scene" aria-label="Hello, 2027">
+        <div class="final-content">
+          <p class="final-overline">THE FUTURE IS BRIGHT</p>
+          <h2 class="final-title"><span>HELLO,</span><strong>2027!</strong></h2>
+          <p class="final-subtitle">New year. New dreams. New possibilities.</p>
+          <span class="final-rule" aria-hidden="true"></span>
+          <h3 class="cheers-title">Cheers to New Beginnings!</h3>
+          <p class="cheers-message">May your year be filled with happiness, success, and beautiful memories.</p>
+          <p class="final-quote">Your next chapter starts now.</p>
+          <button class="replay-button" type="button">CELEBRATE AGAIN <span aria-hidden="true">🎆</span></button>
+        </div>
+      </section>
+
+      <p class="corner-mark" aria-hidden="true">MIDNIGHT · 2027</p>
+      <p class="sr-only celebration-status" role="status" aria-live="polite">A new beginning is coming.</p>
+    </main>
+  </body>
+</html>
+
